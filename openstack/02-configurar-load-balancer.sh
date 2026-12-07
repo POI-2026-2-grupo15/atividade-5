@@ -1,27 +1,86 @@
 #!/usr/bin/env bash
-# Aponta os listeners do grupo no load balancer compartilhado poi-atividades para a VM nova.
-# Cada listener do grupo (portas 10001-10004) tem um pool; aqui cadastramos em cada
-# pool o member (destino) com o IP da VM do Minikube, substituindo qualquer member anterior.
-set -euo pipefail
+# Atualiza os destinos dos quatro listeners do grupo no poi-atividades.
+# Pré-requisito: CLI do OpenStack autenticada, com o plugin Octavia.
+exec python3 -u - <<'PY'
+import ipaddress
+import json
+import subprocess
+import sys
 
-LB=57c2b14a-b746-4f34-8719-d0627e409609   # poi-atividades (há outro LB com o mesmo nome, por isso o UUID)
-VM_IP=$(openstack server show grupo-2-ahv-k8s-vm -f json -c addresses | python3 -c 'import json,sys; print(json.load(sys.stdin)["addresses"]["provider"][0])')
+LB_ID = "57c2b14a-b746-4f34-8719-d0627e409609"
+PREFIXO = "grupo-2-ahv"
+# Sufixo do listener, protocolo, porta pública e porta de destino na VM.
+ROTAS = (
+    ("ssh", "TCP", 10001, 22),
+    ("cpu", "HTTP", 10002, 30001),
+    ("io", "HTTP", 10003, 30002),
+    ("memory", "HTTP", 10004, 30003),
+)
 
-# pool : porta de destino na VM
-#   ssh    -> 22     (listener TCP  10001)
-#   cpu    -> 30001  (listener HTTP 10002, NodePort do Service cpu-bound)
-#   io     -> 30002  (listener HTTP 10003, NodePort do Service io-bound)
-#   memory -> 30003  (listener HTTP 10004, NodePort do Service memory-bound)
-for par in ssh:22 cpu:30001 io:30002 memory:30003; do
-  app=${par%%:*}; porta=${par##*:}; pool="grupo-2-ahv-$app-pool"
-  for m in $(openstack loadbalancer member list "$pool" -f value -c id); do
-    openstack loadbalancer member delete --wait "$pool" "$m"
-  done
-  openstack loadbalancer member create --name "grupo-2-ahv-k8s-$app-member" \
-    --address "$VM_IP" --protocol-port "$porta" --subnet-id provider-sub --wait "$pool"
-done
 
-openstack loadbalancer listener list --loadbalancer "$LB" -c name -c protocol -c protocol_port | grep -E 'name|grupo-2-ahv'
-for app in ssh cpu io memory; do
-  openstack loadbalancer member list "grupo-2-ahv-$app-pool" -c name -c address -c protocol_port -c operating_status
-done
+def consultar(*args):
+    saida = subprocess.check_output(["openstack", *args, "-f", "json"], text=True)
+    return json.loads(saida)
+
+
+def configurar():
+    vm = consultar("server", "show", f"{PREFIXO}-k8s-vm", "-c", "addresses")
+    enderecos = [ipaddress.ip_address(ip) for ip in vm["addresses"]["provider"]]
+    ips = [str(ip) for ip in enderecos if ip.version == 4]
+    if len(ips) != 1:
+        raise ValueError("Esperava um único IPv4 da VM na rede provider.")
+    ip_vm = ips[0]
+
+    listeners = consultar("loadbalancer", "listener", "list", "--loadbalancer", LB_ID)
+    destinos = []
+    # Valida os quatro caminhos antes de qualquer alteração no LB compartilhado.
+    for app, protocolo, porta_publica, porta_vm in ROTAS:
+        nome = f"{PREFIXO}-{app}"
+        encontrados = [listener for listener in listeners if listener["name"] == nome]
+        if len(encontrados) != 1:
+            raise ValueError(f"Esperava um único listener {nome} no LB {LB_ID}.")
+        listener = encontrados[0]
+        pool_id = listener["default_pool_id"]
+        if (listener["protocol"], listener["protocol_port"]) != (protocolo, porta_publica) or not pool_id:
+            raise ValueError(f"Listener {nome} sem o protocolo, a porta ou o pool esperado.")
+
+        pool = consultar("loadbalancer", "pool", "show", pool_id)
+        if (pool["name"] != f"{nome}-pool"
+                or pool["listeners"] != [{"id": listener["id"]}]
+                or pool["loadbalancers"] != [{"id": LB_ID}]):
+            raise ValueError(f"Pool {pool_id} deve servir exclusivamente ao listener {nome} no LB esperado.")
+
+        membros = consultar("loadbalancer", "member", "list", pool_id)
+        destino_atual = [
+            membro for membro in membros
+            if (membro["address"], membro["protocol_port"]) == (ip_vm, porta_vm)
+        ]
+        if any(membro["provisioning_status"] != "ACTIVE" for membro in destino_atual):
+            raise ValueError(f"O destino {ip_vm}:{porta_vm} no pool {nome}-pool não está ACTIVE.")
+        nome_membro = f"{PREFIXO}-k8s-{app}-member"
+        antigos = [
+            membro["id"] for membro in membros
+            if membro["name"] == nome_membro and membro not in destino_atual
+        ]
+        destinos.append((porta_publica, porta_vm, pool_id, nome_membro, bool(destino_atual), antigos))
+
+    for porta_publica, porta_vm, pool_id, nome_membro, ja_configurado, antigos in destinos:
+        if not ja_configurado:
+            novo = consultar(
+                "loadbalancer", "member", "create", "--wait", "--name", nome_membro,
+                "--address", ip_vm, "--protocol-port", str(porta_vm), "--subnet-id", "provider-sub", pool_id,
+            )
+            if novo["provisioning_status"] != "ACTIVE":
+                raise ValueError(f"O novo membro {nome_membro} não ficou ACTIVE; mantive os destinos anteriores.")
+        for membro_id in antigos:
+            subprocess.run([
+                "openstack", "loadbalancer", "member", "delete", "--wait", pool_id, membro_id,
+            ], check=True)
+        print(f"Porta {porta_publica} → {ip_vm}:{porta_vm}")
+
+
+try:
+    configurar()
+except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as erro:
+    sys.exit(f"Erro ao configurar o Load Balancer: {erro}")
+PY

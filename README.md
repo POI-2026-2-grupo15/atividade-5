@@ -10,11 +10,13 @@ As três aplicações das atividades anteriores (CPU-bound, IO-bound e Memory-bo
 | IO-bound | http://150.165.85.77:10003 | `GET /health`, `POST /io` |
 | Memory-bound | http://150.165.85.77:10004 | `GET /docs`, `POST /memory-test` |
 
-Para testar as três de uma vez, rode:
+Em uma máquina com Bash, curl e Python 3, teste as três aplicações pelo IP público.
 
 ```bash
 ./testar-acesso.sh
 ```
+
+O script verifica os resultados das três APIs, limita cada requisição a 15 segundos e retorna erro ao final se algum teste falhar.
 
 ## Estrutura do repositório
 
@@ -44,6 +46,13 @@ VM grupo-2-ahv-k8s-vm (Ubuntu 24.04, general.large: 4 vCPUs, 8 GB, 20 GB)
 
 ## 1. Criação da VM — [openstack/01-provisionar-vm.sh](openstack/01-provisionar-vm.sh)
 
+Na máquina local, abra a raiz deste repositório. Use a CLI do OpenStack com o plugin Octavia e carregue o OpenRC do projeto do LSD. Ajuste o caminho do OpenRC no exemplo.
+
+```bash
+source ~/openrc.sh
+bash openstack/01-provisionar-vm.sh
+```
+
 1. **Par de chaves:** uma chave Ed25519 é gerada localmente (`~/.ssh/grupo-2-ahv-k8s`) e a parte pública é registrada como `grupo-2-ahv-k8s-key`.
 2. **Security group `grupo-2-ahv-k8s-sg`:**
    - TCP 22 (SSH) e ICMP, liberados de qualquer origem.
@@ -68,7 +77,15 @@ Resultado:
 
 ## 2. Load balancer — [openstack/02-configurar-load-balancer.sh](openstack/02-configurar-load-balancer.sh)
 
-A VM só tem IP privado. Todo acesso externo, inclusive o SSH, passa pelo `poi-atividades`, seguindo a cadeia listener → pool → member. Cada listener do grupo tem um pool, e o script cadastra nele um member com destino na VM. Existem dois load balancers chamados `poi-atividades`; o correto é o de UUID `57c2b14a-b746-4f34-8719-d0627e409609` (VIP 10.5.8.242), por isso o script usa o UUID.
+A VM tem IP privado. O acesso externo, inclusive o SSH, passa pelo `poi-atividades`, seguindo a cadeia listener → pool → member. O script reaproveita os listeners e pools do grupo. Ele usa o UUID `57c2b14a-b746-4f34-8719-d0627e409609` (VIP 10.5.8.242) para distinguir o load balancer dos demais.
+
+Na máquina local, com o OpenRC carregado e Python 3 instalado, execute:
+
+```bash
+bash openstack/02-configurar-load-balancer.sh
+```
+
+O script confere os quatro listeners e seus pools exclusivos antes de alterar qualquer membro. Se o destino já estiver cadastrado e `ACTIVE`, ele o reaproveita. Quando o novo destino fica `ACTIVE`, o script remove somente os destinos obsoletos com o nome exato `grupo-2-ahv-k8s-<app>-member` do pool correspondente. Membros legados com outros nomes exigem identificação manual antes de qualquer remoção.
 
 | Listener | Protocolo/porta | Pool | Member (destino) |
 |---|---|---|---|
@@ -89,7 +106,7 @@ ssh -i ~/.ssh/grupo-2-ahv-k8s -p 10001 ubuntu@150.165.85.77
 
 ## 3. Instalação do Kubernetes com Minikube — [vm/instalar-minikube.sh](vm/instalar-minikube.sh)
 
-O script é copiado para a VM e executado:
+Na máquina local, copie o script e execute-o na VM via SSH.
 
 ```bash
 scp -i ~/.ssh/grupo-2-ahv-k8s -P 10001 vm/instalar-minikube.sh ubuntu@150.165.85.77:~/
@@ -120,15 +137,25 @@ kubectl get nodes -o wide
 
 ## 4. Deploy das aplicações — [k8s/](k8s/)
 
-As imagens são as publicadas no Docker Hub na atividade 4. Todas escutam na porta 8000:
+As imagens foram publicadas no Docker Hub na atividade 4. As três aplicações escutam na porta 8000. Os links para o código apontam para versões no repositório da atividade 2.
 
-| Aplicação | Imagem |
-|---|---|
-| CPU-bound | `arthurgb469/cpu-bound:atividade-4` |
-| IO-bound | `arthurgb469/io-bound:atividade-4` |
-| Memory-bound | `victorxluna/memory-bound:atv4` |
+| Aplicação | Imagem | Código-fonte |
+|---|---|---|
+| CPU-bound | `arthurgb469/cpu-bound:atividade-4` | [CPU-bound](https://github.com/POI-2026-2-grupo15/atividade-2/tree/f42e5d24c7df2d59aaa7e1ba6e573fc9ccf6a54d/cpu-bound) |
+| IO-bound | `arthurgb469/io-bound:atividade-4` | [IO-bound](https://github.com/POI-2026-2-grupo15/atividade-2/tree/1a1d48c96de9f7c044c2df8d52b2a5498c248b91/io-bound) |
+| Memory-bound | `victorxluna/memory-bound:atv4` | [Memory-bound](https://github.com/POI-2026-2-grupo15/atividade-2/tree/cdf684864a15de2ea7d8b8242b9c01e95d8fa01b/memory-bound) |
+
+Na máquina local, transfira os manifestos e abra uma sessão SSH.
 
 ```bash
+scp -r -i ~/.ssh/grupo-2-ahv-k8s -P 10001 k8s ubuntu@150.165.85.77:~/
+ssh -i ~/.ssh/grupo-2-ahv-k8s -p 10001 ubuntu@150.165.85.77
+```
+
+Dentro da VM, aplique os manifestos e aguarde os Deployments.
+
+```bash
+cd ~
 kubectl apply -f k8s/
 kubectl -n atividade5 rollout status deploy
 kubectl -n atividade5 get deploy,pods,svc,pvc
@@ -151,7 +178,7 @@ Tudo fica no namespace `atividade5`, isolado dos componentes do sistema.
 | Aplicação | Workload | Réplicas | Recursos (request / limit) | Por quê |
 |---|---|---|---|---|
 | CPU-bound | Deployment | 2 | CPU 500m / 1, mem 128Mi / 512Mi | API **sem estado**: qualquer réplica atende qualquer requisição. Com 2 pods, o Service distribui a carga e o trabalho de CPU usa mais de um núcleo (o container roda Uvicorn com 1 worker). Com 2 réplicas, a aplicação também continua respondendo se um pod cair. O Deployment é o workload padrão para apps sem estado: faz rolling update e recria pods que falham. |
-| IO-bound | Deployment + **PersistentVolumeClaim** (2Gi, `ReadWriteOnce`) | 1 | CPU 250m / 1, mem 128Mi / 512Mi | A aplicação mede leitura e escrita em disco em `IO_DATA_DIR=/data`. Esse diretório precisa estar em um disco real, e não na camada gravável do container nem em tmpfs, mantendo o que foi feito com o volume nomeado do Docker na atividade 4. O PVC usa a StorageClass `standard` do Minikube, que provisiona o volume no disco da VM. Como o volume é `ReadWriteOnce` e várias réplicas disputariam o mesmo disco sem ganho, fica 1 réplica, com estratégia `Recreate`: o pod antigo libera o volume antes de o novo subir. Não foi usado StatefulSet porque não há identidade estável nem um volume por réplica. |
+| IO-bound | Deployment + **PersistentVolumeClaim** (2Gi, `ReadWriteOnce`) | 1 | CPU 250m / 1, mem 128Mi / 512Mi | O PVC mantém o diretório de trabalho `/data` entre recriações do pod. A StorageClass `standard` do Minikube provisiona o volume no disco da VM. Uma réplica com estratégia `Recreate` evita que dois pods escrevam no mesmo volume durante uma atualização e interfiram nas medições. Um Deployment basta porque a aplicação usa um volume compartilhado entre revisões e dispensa identidade estável por pod. |
 | Memory-bound | Deployment | 1 | CPU 250m / 1, mem 512Mi / **2Gi** | É sem estado, mas cada requisição consolida CSVs **em memória**. Ganhou o maior limite de memória, para aceitar cargas maiores sem ser morta por OOM. Ficou com 1 réplica, porque várias cópias disputariam a RAM do nó único (6 GB). |
 
 Em todos os casos:
@@ -165,18 +192,21 @@ Em todos os casos:
 
 ## 5. Verificação do acesso externo
 
-Pelo IP do load balancer, a partir de uma máquina fora da cloud:
+Exemplo de saída do teste executado em uma máquina fora da cloud.
 
 ```
 $ ./testar-acesso.sh
 == CPU-bound (porta 10002)
 {"status":"ok"}
 {"algorithm":"sha256","data_size_mb":1,"iterations":2,"total_processed_mb":2,...,"digest":"1599677..."}
+OK: CPU-bound
 == IO-bound (porta 10003)
 {"status":"ok"}
 {"size_kb":1024,"fsync":true,"write_ms":5.06,"read_ms":4.01,"total_ms":9.08,"verified":true}
+OK: IO-bound
 == Memory-bound (porta 10004)
 {"files_processed":2,"records_received":4,"unique_records":3,"replaced_occurrences":1,...}
+OK: Memory-bound
 ```
 
 
