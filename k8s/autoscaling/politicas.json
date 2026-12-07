@@ -1,0 +1,41 @@
+{
+  "cpu-bound": {
+    "node_port": 30001, "rota_saude": "/health", "rota": "/benchmark",
+    "corpo": {"data_size_mb": 8, "iterations": 16},
+    "rps": {"baixa": 1, "media": 2, "alta": 4},
+    "hpa": {"metrica": "cpu", "max_replicas": 4, "alvos": {"hpa-50": 50, "hpa-75": 75}},
+    "vpa": {
+      "min": {"cpu": "100m", "memory": "96Mi"},
+      "max": {
+        "vpa-contido": {"cpu": "350m", "memory": "128Mi"},
+        "vpa-amplo": {"cpu": "700m", "memory": "192Mi"}
+      }
+    }
+  },
+  "io-bound": {
+    "node_port": 30002, "rota_saude": "/health", "rota": "/io",
+    "corpo": {"size_kb": 4096, "fsync": true},
+    "rps": {"baixa": 2, "media": 8, "alta": 20},
+    "hpa": {"metrica": "cpu", "max_replicas": 3, "alvos": {"hpa-50": 50, "hpa-75": 75}},
+    "vpa": {
+      "min": {"cpu": "60m", "memory": "96Mi"},
+      "max": {
+        "vpa-contido": {"cpu": "150m", "memory": "128Mi"},
+        "vpa-amplo": {"cpu": "350m", "memory": "192Mi"}
+      }
+    }
+  },
+  "memory-bound": {
+    "node_port": 30003, "rota_saude": "/docs", "rota": "/memory-test",
+    "linhas_por_csv": 10000,
+    "rps": {"baixa": 1, "media": 3, "alta": 4},
+    "hpa": {"metrica": "cpu", "max_replicas": 2, "alvos": {"hpa-50": 50, "hpa-75": 75}},
+    "vpa": {
+      "min": {"cpu": "125m", "memory": "192Mi"},
+      "max": {
+        "vpa-contido": {"cpu": "175m", "memory": "320Mi"},
+        "vpa-amplo": {"cpu": "350m", "memory": "640Mi"}
+      }
+    }
+  }
+}
