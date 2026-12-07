@@ -18,6 +18,26 @@ Em uma máquina com Bash, curl e Python 3, teste as três aplicações pelo IP p
 
 O script verifica os resultados das três APIs, limita cada requisição a 15 segundos e retorna erro ao final se algum teste falhar.
 
+## Atividade 5.1 · HPA e VPA
+
+O grupo 15 executou 13 pilotos e 36 cenários de autoscaling nas três aplicações. A entrega reúne o [relatório](docs/Atividade-5.1-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.1-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
+
+Para reproduzir as tabelas e os gráficos a partir deste clone, use Python 3.11 ou superior. A análise local lê os dados versionados.
+
+```bash
+python3 -m venv autoscaling/.venv
+autoscaling/.venv/bin/python -m pip install -r autoscaling/requisitos-graficos.txt
+saida=$(mktemp -d)
+MPLCONFIGDIR="$saida/.matplotlib" autoscaling/.venv/bin/python autoscaling/analisar.py \
+    --dados autoscaling/dados/publicados --saida "$saida"
+cmp autoscaling/graficos/publicados/comparacao.csv "$saida/comparacao.csv" &&
+cmp autoscaling/graficos/publicados/serie-cluster.csv "$saida/serie-cluster.csv" &&
+cmp autoscaling/graficos/publicados/serie-pods.csv "$saida/serie-pods.csv" &&
+cmp autoscaling/graficos/publicados/eventos.csv "$saida/eventos.csv"
+```
+
+Abra os painéis [CPU-bound](autoscaling/graficos/publicados/cpu-bound-comparacao.svg), [IO-bound](autoscaling/graficos/publicados/io-bound-comparacao.svg) e [Memory-bound](autoscaling/graficos/publicados/memory-bound-comparacao.svg) diretamente no repositório. O formulário está pendente do link oficial e da confirmação do grupo.
+
 ## Estrutura do repositório
 
 | Caminho | Conteúdo |
