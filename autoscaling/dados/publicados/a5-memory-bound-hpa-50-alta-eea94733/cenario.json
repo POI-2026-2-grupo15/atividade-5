@@ -1,0 +1,54 @@
+{
+  "id": "a5-memory-bound-hpa-50-alta-eea94733",
+  "politica": "hpa-50",
+  "nivel": "alta",
+  "app": "memory-bound",
+  "url": "http://127.0.0.1:30003/memory-test",
+  "corpo": null,
+  "linhas": 10000,
+  "rps": 4,
+  "aquecimento": 35,
+  "duracao": 180,
+  "timeout": 10,
+  "vus": 64,
+  "sonda": false,
+  "contexto": "minikube",
+  "namespace": "atividade5",
+  "gerador": "VM via loopback NodePort",
+  "amostra_s": 15,
+  "estabilizacao_s": 30,
+  "observacao_s": 45,
+  "replicas_iniciais": 1,
+  "grupo": "matriz",
+  "repeticao_de": null,
+  "k6": "k6 v1.5.0 (commit/7961cefa12, go1.25.5, linux/amd64)",
+  "baseline": {
+    "replicas_desejadas": 1,
+    "replicas_prontas": 1,
+    "replicas_disponiveis": 1,
+    "containers": [
+      {
+        "name": "memory-bound",
+        "image": "docker.io/victorxluna/memory-bound:atv4",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "2Gi"
+          },
+          "requests": {
+            "cpu": "250m",
+            "memory": "512Mi"
+          }
+        }
+      }
+    ]
+  },
+  "revisao_git": "83b866aad5739a609aed4e4b87a185798ae48952",
+  "inicio_preparo": "2026-12-07T16:22:19.795+00:00",
+  "status": "completo",
+  "perfil_comparacao": "ec4bf94c4a4c",
+  "inicio_politica": "2026-12-07T16:23:49.598+00:00",
+  "fim_carga": "2026-12-07T16:27:27.100+00:00",
+  "k6_status": 0,
+  "fim": "2026-12-07T16:28:23.126+00:00"
+}

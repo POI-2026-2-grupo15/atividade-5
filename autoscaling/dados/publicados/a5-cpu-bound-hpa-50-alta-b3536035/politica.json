@@ -1,0 +1,37 @@
+{
+  "apiVersion": "autoscaling/v2",
+  "kind": "HorizontalPodAutoscaler",
+  "spec": {
+    "scaleTargetRef": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "name": "cpu-bound"
+    },
+    "behavior": {
+      "scaleDown": {
+        "stabilizationWindowSeconds": 120
+      }
+    },
+    "minReplicas": 2,
+    "maxReplicas": 4,
+    "metrics": [
+      {
+        "type": "Resource",
+        "resource": {
+          "name": "cpu",
+          "target": {
+            "type": "Utilization",
+            "averageUtilization": 50
+          }
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "name": "a5-cpu-bound-hpa-50-alta-b3536035",
+    "namespace": "atividade5",
+    "labels": {
+      "experimento": "atividade5-grupo15"
+    }
+  }
+}

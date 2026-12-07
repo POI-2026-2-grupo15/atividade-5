@@ -1,0 +1,2 @@
+publicados/*.csv -text whitespace=cr-at-eol
+publicados/*.svg whitespace=-blank-at-eol

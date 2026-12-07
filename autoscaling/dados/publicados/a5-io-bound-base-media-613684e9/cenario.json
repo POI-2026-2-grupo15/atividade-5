@@ -1,0 +1,57 @@
+{
+  "id": "a5-io-bound-base-media-613684e9",
+  "politica": "base",
+  "nivel": "media",
+  "app": "io-bound",
+  "url": "http://127.0.0.1:30002/io",
+  "corpo": {
+    "size_kb": 4096,
+    "fsync": true
+  },
+  "linhas": null,
+  "rps": 8,
+  "aquecimento": 12,
+  "duracao": 45,
+  "timeout": 10,
+  "vus": 64,
+  "sonda": false,
+  "contexto": "minikube",
+  "namespace": "atividade5",
+  "gerador": "VM via loopback NodePort",
+  "amostra_s": 15,
+  "estabilizacao_s": 10,
+  "observacao_s": 5,
+  "replicas_iniciais": 1,
+  "grupo": "piloto",
+  "repeticao_de": null,
+  "k6": "k6 v1.5.0 (commit/7961cefa12, go1.25.5, linux/amd64)",
+  "baseline": {
+    "replicas_desejadas": 1,
+    "replicas_prontas": 1,
+    "replicas_disponiveis": 1,
+    "containers": [
+      {
+        "name": "io-bound",
+        "image": "docker.io/arthurgb469/io-bound:atividade-4",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "512Mi"
+          },
+          "requests": {
+            "cpu": "250m",
+            "memory": "128Mi"
+          }
+        }
+      }
+    ]
+  },
+  "revisao_git": "83b866aad5739a609aed4e4b87a185798ae48952",
+  "inicio_preparo": "2026-12-07T15:32:50.649+00:00",
+  "status": "completo",
+  "perfil_comparacao": "59507fe1daeb",
+  "inicio_politica": "2026-12-07T15:33:30.969+00:00",
+  "fim_carga": "2026-12-07T15:34:28.162+00:00",
+  "k6_status": 0,
+  "fim": "2026-12-07T15:34:40.707+00:00"
+}

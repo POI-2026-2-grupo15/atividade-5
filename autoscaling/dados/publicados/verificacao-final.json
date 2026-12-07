@@ -1,0 +1,80 @@
+{
+  "timestamp": "2026-12-07T19:28:37.701779+00:00",
+  "aplicacoes": {
+    "cpu-bound": {
+      "replicas_desejadas": 2,
+      "replicas_prontas": 2,
+      "replicas_disponiveis": 2,
+      "containers": [
+        {
+          "name": "cpu-bound",
+          "image": "docker.io/arthurgb469/cpu-bound:atividade-4",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "512Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "128Mi"
+            }
+          }
+        }
+      ],
+      "http": 200,
+      "digests_iguais": true
+    },
+    "io-bound": {
+      "replicas_desejadas": 1,
+      "replicas_prontas": 1,
+      "replicas_disponiveis": 1,
+      "containers": [
+        {
+          "name": "io-bound",
+          "image": "docker.io/arthurgb469/io-bound:atividade-4",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "512Mi"
+            },
+            "requests": {
+              "cpu": "250m",
+              "memory": "128Mi"
+            }
+          }
+        }
+      ],
+      "http": 200,
+      "digests_iguais": true
+    },
+    "memory-bound": {
+      "replicas_desejadas": 1,
+      "replicas_prontas": 1,
+      "replicas_disponiveis": 1,
+      "containers": [
+        {
+          "name": "memory-bound",
+          "image": "docker.io/victorxluna/memory-bound:atv4",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "2Gi"
+            },
+            "requests": {
+              "cpu": "250m",
+              "memory": "512Mi"
+            }
+          }
+        }
+      ],
+      "http": 200,
+      "digests_iguais": true
+    }
+  },
+  "falhas": [],
+  "pvc": "Bound",
+  "autoscalers": {
+    "hpa": [],
+    "vpa": []
+  }
+}

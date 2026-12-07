@@ -1,0 +1,7 @@
+{
+  "resultados": [
+    "OK: CPU-bound",
+    "OK: IO-bound",
+    "OK: Memory-bound"
+  ]
+}

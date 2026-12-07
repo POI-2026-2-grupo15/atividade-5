@@ -1,0 +1,42 @@
+{
+  "apiVersion": "autoscaling.k8s.io/v1",
+  "kind": "VerticalPodAutoscaler",
+  "spec": {
+    "targetRef": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "name": "cpu-bound"
+    },
+    "updatePolicy": {
+      "updateMode": "Recreate",
+      "minReplicas": 1
+    },
+    "resourcePolicy": {
+      "containerPolicies": [
+        {
+          "controlledValues": "RequestsAndLimits",
+          "controlledResources": [
+            "cpu",
+            "memory"
+          ],
+          "containerName": "cpu-bound",
+          "minAllowed": {
+            "cpu": "100m",
+            "memory": "96Mi"
+          },
+          "maxAllowed": {
+            "cpu": "700m",
+            "memory": "192Mi"
+          }
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "name": "a5-cpu-bound-vpa-amplo-alta-598393fc",
+    "namespace": "atividade5",
+    "labels": {
+      "experimento": "atividade5-grupo15"
+    }
+  }
+}
