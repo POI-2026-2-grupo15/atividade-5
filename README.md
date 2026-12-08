@@ -2,7 +2,7 @@
 
 Grupo: Arthur Gabriel Santos Albuquerque (122110395), Hildon Regis Navarro Neto (122110322) e Victor Vili Xavier Luna (122110387).
 
-As três aplicações das atividades anteriores (CPU-bound, IO-bound e Memory-bound) rodam em um cluster Kubernetes de um nó, criado com o Minikube em uma VM da cloud OpenStack do LSD. Elas são acessadas de fora pelo load balancer `poi-atividades`.
+As três aplicações das atividades anteriores (CPU-bound, IO-bound e Memory-bound) rodam em um cluster Kubernetes de um nó, criado com o Minikube em uma VM da cloud OpenStack do LSD, sendo acessadas de fora pelo load balancer `poi-atividades`.
 
 | Aplicação | URL externa | Exemplo |
 |---|---|---|
@@ -10,19 +10,17 @@ As três aplicações das atividades anteriores (CPU-bound, IO-bound e Memory-bo
 | IO-bound | http://150.165.85.77:10003 | `GET /health`, `POST /io` |
 | Memory-bound | http://150.165.85.77:10004 | `GET /docs`, `POST /memory-test` |
 
-Em uma máquina com Bash, curl e Python 3, teste as três aplicações pelo IP público.
+Em uma máquina com bash, curl e python, você pode testar as três aplicações com:
 
 ```bash
 ./testar-acesso.sh
 ```
 
-O script verifica os resultados das três APIs, limita cada requisição a 15 segundos e retorna erro ao final se algum teste falhar.
-
 ## Atividade 5.1 · HPA e VPA
 
-O grupo 15 executou 13 pilotos e 36 cenários de autoscaling nas três aplicações. A entrega reúne o [relatório](docs/Atividade-5.1-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.1-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
+Nosso grupo (2) executou 13 pilotos e 36 cenários de autoscaling nas três aplicações. A entrega possui o [relatório](docs/Atividade-5.1-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.1-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
 
-Para reproduzir as tabelas e os gráficos a partir deste clone, use Python 3.11 ou superior. A análise local lê os dados versionados.
+Para reproduzir as tabelas e os gráficos a partir deste clone, use Python 3.11 ou superior.
 
 ```bash
 python3 -m venv autoscaling/.venv
@@ -36,7 +34,7 @@ cmp autoscaling/graficos/publicados/serie-pods.csv "$saida/serie-pods.csv" &&
 cmp autoscaling/graficos/publicados/eventos.csv "$saida/eventos.csv"
 ```
 
-Abra os painéis [CPU-bound](autoscaling/graficos/publicados/cpu-bound-comparacao.svg), [IO-bound](autoscaling/graficos/publicados/io-bound-comparacao.svg) e [Memory-bound](autoscaling/graficos/publicados/memory-bound-comparacao.svg) diretamente no repositório. O formulário está pendente do link oficial e da confirmação do grupo.
+Abra os painéis [CPU-bound](autoscaling/graficos/publicados/cpu-bound-comparacao.svg), [IO-bound](autoscaling/graficos/publicados/io-bound-comparacao.svg) e [Memory-bound](autoscaling/graficos/publicados/memory-bound-comparacao.svg) diretamente no repositório.
 
 ## Estrutura do repositório
 
@@ -80,7 +78,7 @@ bash openstack/01-provisionar-vm.sh
 3. **VM `grupo-2-ahv-k8s-vm`:**
    - Flavor `general.large`: 4 vCPUs, 8 GB de RAM e 20 GB de disco, o que atende ao mínimo exigido.
    - Imagem `ubuntu-24.04`, rede `provider`.
-   - Nesta versão da API, a busca do flavor pelo nome retorna `400 Additional properties are not allowed ('name' was unexpected)`. Por isso o script usa os IDs do flavor e da imagem.
+   - O script usa IDs do flavor e da imagem.
 
 Resultado:
 
@@ -97,7 +95,7 @@ Resultado:
 
 ## 2. Load balancer — [openstack/02-configurar-load-balancer.sh](openstack/02-configurar-load-balancer.sh)
 
-A VM tem IP privado. O acesso externo, inclusive o SSH, passa pelo `poi-atividades`, seguindo a cadeia listener → pool → member. O script reaproveita os listeners e pools do grupo. Ele usa o UUID `57c2b14a-b746-4f34-8719-d0627e409609` (VIP 10.5.8.242) para distinguir o load balancer dos demais.
+A VM tem IP privado, portanto, o acesso externo incluindo o SSH, passa pelo `poi-atividades` e segue a cadeia listener → pool → member, o script reaproveita os listeners e pools que já existiam. Ele usa o UUID `57c2b14a-b746-4f34-8719-d0627e409609` (VIP 10.5.8.242) para distinguir o load balancer dos demais.
 
 Na máquina local, com o OpenRC carregado e Python 3 instalado, execute:
 
@@ -105,7 +103,7 @@ Na máquina local, com o OpenRC carregado e Python 3 instalado, execute:
 bash openstack/02-configurar-load-balancer.sh
 ```
 
-O script confere os quatro listeners e seus pools exclusivos antes de alterar qualquer membro. Se o destino já estiver cadastrado e `ACTIVE`, ele o reaproveita. Quando o novo destino fica `ACTIVE`, o script remove somente os destinos obsoletos com o nome exato `grupo-2-ahv-k8s-<app>-member` do pool correspondente. Membros legados com outros nomes exigem identificação manual antes de qualquer remoção.
+O script confere os quatro listeners e seus pools exclusivos antes de alterar qualquer membro. Se o destino já estiver cadastrado e `ACTIVE`, ele o reaproveita. Quando o novo destino fica `ACTIVE`, o script remove somente os destinos obsoletos com o nome exato `grupo-2-ahv-k8s-<app>-member` do pool correspondente. 
 
 | Listener | Protocolo/porta | Pool | Member (destino) |
 |---|---|---|---|
@@ -181,7 +179,7 @@ kubectl -n atividade5 rollout status deploy
 kubectl -n atividade5 get deploy,pods,svc,pvc
 ```
 
-Tudo fica no namespace `atividade5`, isolado dos componentes do sistema.
+Tudo fica no namespace `atividade5`, isolado dos demais componentes.
 
 | Aplicação | Configuração (workload) | Exposição (Service) |
 |---|---|---|
@@ -197,9 +195,9 @@ Tudo fica no namespace `atividade5`, isolado dos componentes do sistema.
 
 | Aplicação | Workload | Réplicas | Recursos (request / limit) | Por quê |
 |---|---|---|---|---|
-| CPU-bound | Deployment | 2 | CPU 500m / 1, mem 128Mi / 512Mi | API **sem estado**: qualquer réplica atende qualquer requisição. Com 2 pods, o Service distribui a carga e o trabalho de CPU usa mais de um núcleo (o container roda Uvicorn com 1 worker). Com 2 réplicas, a aplicação também continua respondendo se um pod cair. O Deployment é o workload padrão para apps sem estado: faz rolling update e recria pods que falham. |
-| IO-bound | Deployment + **PersistentVolumeClaim** (2Gi, `ReadWriteOnce`) | 1 | CPU 250m / 1, mem 128Mi / 512Mi | O PVC mantém o diretório de trabalho `/data` entre recriações do pod. A StorageClass `standard` do Minikube provisiona o volume no disco da VM. Uma réplica com estratégia `Recreate` evita que dois pods escrevam no mesmo volume durante uma atualização e interfiram nas medições. Um Deployment basta porque a aplicação usa um volume compartilhado entre revisões e dispensa identidade estável por pod. |
-| Memory-bound | Deployment | 1 | CPU 250m / 1, mem 512Mi / **2Gi** | É sem estado, mas cada requisição consolida CSVs **em memória**. Ganhou o maior limite de memória, para aceitar cargas maiores sem ser morta por OOM. Ficou com 1 réplica, porque várias cópias disputariam a RAM do nó único (6 GB). |
+| CPU-bound | Deployment | 2 | CPU 500m / 1, mem 128Mi / 512Mi | API **sem estado**: qualquer réplica atende qualquer requisição. Com 2 pods, o Service distribui a carga e o trabalho de CPU usa mais de um núcleo (o container roda Uvicorn com 1 worker). Com 2 réplicas, a aplicação também continua respondendo se um pod cair. O Deployment é o workload padrão para apps estateles: faz rolling update e recria os pods que falharam. |
+| IO-bound | Deployment + **PersistentVolumeClaim** (2Gi, `ReadWriteOnce`) | 1 | CPU 250m / 1, mem 128Mi / 512Mi | O PVC mantém o diretório de trabalho `/data` entre recriações do pod. A StorageClass `standard` do Minikube provisiona o volume no disco da VM. Uma réplica com estratégia `Recreate` evita que dois pods entrem em condição de corrida ao escrever no mesmo volume. Um Deployment basta porque a aplicação usa um volume compartilhado entre revisões e dispensa identidade estável por pod. |
+| Memory-bound | Deployment | 1 | CPU 250m / 1, mem 512Mi / **2Gi** | É sem estado, mas cada requisição consolida CSVs **em memória**. Ganhou o maior limite de memória, para aceitar cargas maiores sem ser morta por falta de memória (OOM). Ficou com 1 réplica, porque várias cópias disputariam a RAM do nó único (6 GB). |
 
 Em todos os casos:
 
