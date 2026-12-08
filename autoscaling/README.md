@@ -1,6 +1,6 @@
-# Experimento de autoscaling da atividade 5.1
+# Experimento de autoscaling da atividade 5.2
 
-[Relatório do grupo 15](../docs/Atividade-5.1-Autoscaling-Relatorio.md) · [Demonstração](../docs/Atividade-5.1-Roteiro.md) · [Dados brutos](dados/README.md) · [Gráficos](graficos/README.md)
+[Relatório do grupo 2](../docs/Atividade-5.2-Autoscaling-Relatorio.md) · [Demonstração](../docs/Atividade-5.2-Roteiro.md) · [Dados brutos](dados/README.md) · [Gráficos](graficos/README.md)
 
 ## 1. Inventário na VM
 
@@ -77,7 +77,7 @@ Faça sondagens de carga também para IO e memória antes de congelar o perfil. 
 
 ## 4. Cenário individual e matriz
 
-Cada rodada inicia com réplicas e recursos do snapshot, pods novos, prontidão nos EndpointSlices, métricas dos pods e estabilização de 30 s. A política é ativada antes da carga. A matriz do grupo 15 usa 35 s de aquecimento, 180 s de medição, 45 s de observação, coleta a cada 15 s, 64 VUs, timeout HTTP de 10 s e semente 15. As janelas de aquecimento, medição e observação somam 2 h 36 min na bateria completa. Probes, coleta, estabilização e rollouts acrescentam tempo. Para reproduzir a execução, use uma sessão persistente na raiz de uma cópia da branch `atividade-5-autoscaling` na VM, com o k6 `v1.5.0` no `PATH`.
+Cada rodada inicia com réplicas e recursos do snapshot, pods novos, prontidão nos EndpointSlices, métricas dos pods e estabilização de 30 s. A política é ativada antes da carga. A matriz do grupo 2 usa 35 s de aquecimento, 180 s de medição, 45 s de observação, coleta a cada 15 s, 64 VUs, timeout HTTP de 10 s e semente 15. As janelas de aquecimento, medição e observação somam 2 h 36 min na bateria completa. Probes, coleta, estabilização e rollouts acrescentam tempo. Para reproduzir a execução, use uma sessão persistente na raiz de uma cópia da branch `atividade-5-autoscaling` na VM, com o k6 `v1.5.0` no `PATH`.
 
 O [perfil versionado](../k8s/autoscaling/politicas.json) tem o mesmo conteúdo do perfil calibrado fornecido ao runner na execução histórica. O [plano registrado](dados/publicados/plano-matriz.json) conserva a ordem das rodadas e os valores efetivamente usados. O comando explicita o perfil e os parâmetros compartilhados da matriz.
 
@@ -114,6 +114,6 @@ O runner verifica a especificação do template, recria os autoscalers originais
 
 ## 5. Reprocessamento e publicação
 
-Para reprocessar a entrega em um clone, siga o [README principal](../README.md#atividade-51--hpa-e-vpa). Os dados versionados estão em `autoscaling/dados/publicados/` e os gráficos em `autoscaling/graficos/publicados/`. Para analisar uma nova execução na VM, `python3 autoscaling/analisar.py` usa `dados/runs/` e `graficos/gerados/`, com Matplotlib instalado no ambiente Python usado.
+Para reprocessar a entrega em um clone, siga o [README principal](../README.md#atividade-52--hpa-e-vpa). Os dados versionados estão em `autoscaling/dados/publicados/` e os gráficos em `autoscaling/graficos/publicados/`. Para analisar uma nova execução na VM, `python3 autoscaling/analisar.py` usa `dados/runs/` e `graficos/gerados/`, com Matplotlib instalado no ambiente Python usado.
 
 As pastas de execução são ignoradas porque os logs e snapshots originais podem conter detalhes privados. A seleção e as supressões dos arquivos publicados estão descritas no [guia de dados](dados/README.md).

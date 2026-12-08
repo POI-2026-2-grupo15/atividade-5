@@ -49,7 +49,7 @@ def manifesto(config, namespace, app, politica, nome, replicas=None):
         raise ValueError(f"Política desconhecida: {politica}")
     caminho = PASTA.parent / f"k8s/autoscaling/{tipo}.json"
     obj = json.loads(caminho.read_text())
-    obj["metadata"] = {"name": nome, "namespace": namespace, "labels": {"experimento": "atividade5-grupo15"}}
+    obj["metadata"] = {"name": nome, "namespace": namespace, "labels": {"experimento": "atividade5-grupo2"}}
     spec, perfil = obj["spec"], config[app]
     if tipo == "hpa":
         hpa = perfil["hpa"]

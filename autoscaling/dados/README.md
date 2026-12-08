@@ -1,6 +1,6 @@
 # Dados de execução
 
-A pasta [`publicados/`](publicados/) reúne os dados de 13 pilotos e 36 cenários da matriz executados em 7 de dezembro de 2026. O [relatório](../../docs/Atividade-5.1-Autoscaling-Relatorio.md) descreve o experimento, e os [gráficos e tabelas](../graficos/publicados/) podem ser regenerados a partir desses dados.
+A pasta [`publicados/`](publicados/) reúne os dados de 13 pilotos e 36 cenários da matriz executados em 7 de dezembro de 2026. O [relatório](../../docs/Atividade-5.2-Autoscaling-Relatorio.md) descreve o experimento, e os [gráficos e tabelas](../graficos/publicados/) podem ser regenerados a partir desses dados.
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -17,4 +17,4 @@ A revisão Git em `cenario.json` identifica a base do checkout usado na coleta. 
 
 A cópia versionada preserva os IDs, horários, valores, unidades e resultados medidos. Nos JSONL do cluster, `[IP interno]` substitui endereços internos em mensagens, e o identificador do runtime `containerID` foi suprimido. Os nomes e UIDs dos pods permitem seguir as recriações. O plano publica os Deployments iniciais em resumo. As séries da VM retêm os campos usados no relatório, e a verificação externa publica o resultado de cada contrato. Os snapshots completos, os logs de sonda e as saídas operacionais originais ficam nas pastas locais ignoradas.
 
-O p95 e os totais HTTP são obtidos dos pontos k6 por cenário. As supressões de texto aparecem em `eventos.csv`. As métricas de comparação, a série do cluster e a dos pods preservam os valores já revisados. Siga o [README principal](../../README.md#atividade-51--hpa-e-vpa) para gerar os quatro CSVs e 52 SVGs em outro diretório.
+O p95 e os totais HTTP são obtidos dos pontos k6 por cenário. As supressões de texto aparecem em `eventos.csv`. As métricas de comparação, a série do cluster e a dos pods preservam os valores já revisados. Siga o [README principal](../../README.md#atividade-52--hpa-e-vpa) para gerar os quatro CSVs e 52 SVGs em outro diretório.

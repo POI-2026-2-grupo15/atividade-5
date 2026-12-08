@@ -1,4 +1,4 @@
-# Atividade 5.1 · Comparação de HPA e VPA
+# Atividade 5.2 · Comparação de HPA e VPA
 
 Grupo 2 · Arthur Gabriel Santos Albuquerque, Hildon Regis Navarro Neto e Victor Vili Xavier Luna.
 
@@ -101,6 +101,6 @@ Cada combinação tem uma execução. A média de CPU e memória de cada cenári
 
 O envio está pendente até que o grupo forneça o link oficial e confirme a submissão.
 
-> Grupo 15. Executamos 13 pilotos e os 36 cenários da matriz no Minikube com Kubernetes v1.37.0, Metrics Server v0.9.0 e VPA 1.7.2. O HPA leu a métrica nos 18 cenários e aumentou réplicas em 14. O VPA recomendou recursos nos 18 cenários e aplicou novos requests em 15. Em carga alta, os HPAs sustentaram a demanda das três aplicações sem erros. No Memory-bound a 4 req/s, o p95 dos HPAs foi de 387 a 481 ms, com 83,36% a 90,85% de erros nas rodadas VPA. No IO-bound a 20 req/s, os p95 das quatro políticas ficaram entre 43 e 48 ms. Restauramos a configuração original e confirmamos a saúde das três APIs na VM e pelo load balancer.
+> Grupo 2. Executamos 13 pilotos e os 36 cenários da matriz no Minikube com Kubernetes v1.37.0, Metrics Server v0.9.0 e VPA 1.7.2. O HPA leu a métrica nos 18 cenários e aumentou réplicas em 14. O VPA recomendou recursos nos 18 cenários e aplicou novos requests em 15. Em carga alta, os HPAs sustentaram a demanda das três aplicações sem erros. No Memory-bound a 4 req/s, o p95 dos HPAs foi de 387 a 481 ms, com 83,36% a 90,85% de erros nas rodadas VPA. No IO-bound a 20 req/s, os p95 das quatro políticas ficaram entre 43 e 48 ms. Restauramos a configuração original e confirmamos a saúde das três APIs na VM e pelo load balancer.
 >
-> [Dados e gráficos](../autoscaling/graficos/publicados/) · [Roteiro da demonstração](Atividade-5.1-Roteiro.md)
+> [Dados e gráficos](../autoscaling/graficos/publicados/) · [Roteiro da demonstração](Atividade-5.2-Roteiro.md)

@@ -1,6 +1,6 @@
-# Demonstração em sala · Grupo 15
+# Demonstração em sala · Grupo 2
 
-Tempo de 5 a 7 minutos. Use a rodada HPA do Memory-bound a 4 req/s e a rodada VPA contida da mesma aplicação e demanda. Deixe o [relatório](Atividade-5.1-Autoscaling-Relatorio.md), a [tabela de resultados](../autoscaling/graficos/publicados/comparacao.csv) e os gráficos abertos.
+Tempo de 5 a 7 minutos. Use a rodada HPA do Memory-bound a 4 req/s e a rodada VPA contida da mesma aplicação e demanda. Deixe o [relatório](Atividade-5.2-Autoscaling-Relatorio.md), a [tabela de resultados](../autoscaling/graficos/publicados/comparacao.csv) e os gráficos abertos.
 
 ## Antes da aula
 
@@ -24,7 +24,7 @@ Em outro terminal na VM, acompanhe a utilização e as réplicas. Se a janela ao
 
 ```bash
 CTX=$(kubectl config current-context)
-kubectl --context "$CTX" -n atividade5 get hpa -l experimento=atividade5-grupo15 -w
+kubectl --context "$CTX" -n atividade5 get hpa -l experimento=atividade5-grupo2 -w
 ```
 
 Na VM, use também `kubectl --context "$CTX" -n atividade5 get deployment memory-bound` para conferir réplicas prontas. Consulte os eventos com `kubectl --context "$CTX" -n atividade5 get events --field-selector reason=SuccessfulRescale`. Em outro terminal, defina `CTX=$(kubectl config current-context)` antes das consultas.

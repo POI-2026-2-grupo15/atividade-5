@@ -24,7 +24,7 @@ export const options = {
   discardResponseBodies: false,
 };
 
-const fronteira = 'grupo15-atividade5-csv';
+const fronteira = 'grupo2-atividade5-csv';
 
 function CSV(deslocamento) {
   const linhasCSV = ['id,name,email,description'];

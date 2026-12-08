@@ -16,9 +16,9 @@ Em uma máquina com bash, curl e python, você pode testar as três aplicações
 ./testar-acesso.sh
 ```
 
-## Atividade 5.1 · HPA e VPA
+## Atividade 5.2 · HPA e VPA
 
-Nosso grupo (2) executou 13 pilotos e 36 cenários de autoscaling nas três aplicações. A entrega possui o [relatório](docs/Atividade-5.1-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.1-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
+O grupo 2 executou 13 pilotos e 36 cenários de autoscaling nas três aplicações. A entrega possui o [relatório](docs/Atividade-5.2-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.2-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
 
 Para reproduzir as tabelas e os gráficos a partir deste clone, use Python 3.11 ou superior.
 
@@ -95,7 +95,7 @@ Resultado:
 
 ## 2. Load balancer — [openstack/02-configurar-load-balancer.sh](openstack/02-configurar-load-balancer.sh)
 
-A VM tem IP privado, portanto, o acesso externo incluindo o SSH, passa pelo `poi-atividades` e segue a cadeia listener → pool → member, o script reaproveita os listeners e pools que já existiam. Ele usa o UUID `57c2b14a-b746-4f34-8719-d0627e409609` (VIP 10.5.8.242) para distinguir o load balancer dos demais.
+Como a VM tem apenas IP privado, todo acesso externo, inclusive o SSH, passa pelo `poi-atividades` e segue a cadeia listener → pool → member. O script reaproveita os listeners e pools que já existiam e usa o UUID `57c2b14a-b746-4f34-8719-d0627e409609` (VIP 10.5.8.242) para distinguir o load balancer dos demais.
 
 Na máquina local, com o OpenRC carregado e Python 3 instalado, execute:
 
@@ -103,7 +103,7 @@ Na máquina local, com o OpenRC carregado e Python 3 instalado, execute:
 bash openstack/02-configurar-load-balancer.sh
 ```
 
-O script confere os quatro listeners e seus pools exclusivos antes de alterar qualquer membro. Se o destino já estiver cadastrado e `ACTIVE`, ele o reaproveita. Quando o novo destino fica `ACTIVE`, o script remove somente os destinos obsoletos com o nome exato `grupo-2-ahv-k8s-<app>-member` do pool correspondente. 
+O script confere os quatro listeners e seus pools exclusivos antes de alterar qualquer membro. Se o destino já estiver cadastrado e `ACTIVE`, ele o reaproveita. Quando o novo destino fica `ACTIVE`, o script remove somente os destinos obsoletos com o nome exato `grupo-2-ahv-k8s-<app>-member` do pool correspondente.
 
 | Listener | Protocolo/porta | Pool | Member (destino) |
 |---|---|---|---|
@@ -195,7 +195,7 @@ Tudo fica no namespace `atividade5`, isolado dos demais componentes.
 
 | Aplicação | Workload | Réplicas | Recursos (request / limit) | Por quê |
 |---|---|---|---|---|
-| CPU-bound | Deployment | 2 | CPU 500m / 1, mem 128Mi / 512Mi | API **sem estado**: qualquer réplica atende qualquer requisição. Com 2 pods, o Service distribui a carga e o trabalho de CPU usa mais de um núcleo (o container roda Uvicorn com 1 worker). Com 2 réplicas, a aplicação também continua respondendo se um pod cair. O Deployment é o workload padrão para apps estateles: faz rolling update e recria os pods que falharam. |
+| CPU-bound | Deployment | 2 | CPU 500m / 1, mem 128Mi / 512Mi | API **sem estado**: qualquer réplica atende qualquer requisição. Com 2 pods, o Service distribui a carga e o trabalho de CPU usa mais de um núcleo (o container roda Uvicorn com 1 worker). Com 2 réplicas, a aplicação também continua respondendo se um pod cair. O Deployment é o workload padrão para apps sem estado: faz rolling update e recria os pods que falharam. |
 | IO-bound | Deployment + **PersistentVolumeClaim** (2Gi, `ReadWriteOnce`) | 1 | CPU 250m / 1, mem 128Mi / 512Mi | O PVC mantém o diretório de trabalho `/data` entre recriações do pod. A StorageClass `standard` do Minikube provisiona o volume no disco da VM. Uma réplica com estratégia `Recreate` evita que dois pods entrem em condição de corrida ao escrever no mesmo volume. Um Deployment basta porque a aplicação usa um volume compartilhado entre revisões e dispensa identidade estável por pod. |
 | Memory-bound | Deployment | 1 | CPU 250m / 1, mem 512Mi / **2Gi** | É sem estado, mas cada requisição consolida CSVs **em memória**. Ganhou o maior limite de memória, para aceitar cargas maiores sem ser morta por falta de memória (OOM). Ficou com 1 réplica, porque várias cópias disputariam a RAM do nó único (6 GB). |
 

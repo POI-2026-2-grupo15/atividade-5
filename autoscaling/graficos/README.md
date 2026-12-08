@@ -1,6 +1,6 @@
-# Gráficos da atividade 5.1
+# Gráficos da atividade 5.2
 
-A pasta [`publicados/`](publicados/) contém os 52 SVGs e quatro CSVs dos 13 pilotos e 36 cenários da matriz. A [reprodução em um clone](../../README.md#atividade-51--hpa-e-vpa) usa somente os dados versionados. Abra os painéis [CPU-bound](publicados/cpu-bound-comparacao.svg), [IO-bound](publicados/io-bound-comparacao.svg) e [Memory-bound](publicados/memory-bound-comparacao.svg) para comparar as políticas.
+A pasta [`publicados/`](publicados/) contém os 52 SVGs e quatro CSVs dos 13 pilotos e 36 cenários da matriz. A [reprodução em um clone](../../README.md#atividade-52--hpa-e-vpa) usa somente os dados versionados. Abra os painéis [CPU-bound](publicados/cpu-bound-comparacao.svg), [IO-bound](publicados/io-bound-comparacao.svg) e [Memory-bound](publicados/memory-bound-comparacao.svg) para comparar as políticas.
 
 | Arquivo | Leitura |
 |---|---|

@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timezone
 
 RECURSOS = {"hpa": "horizontalpodautoscalers", "vpa": "verticalpodautoscalers"}
-ANOTACAO = "atividade5.grupo15/rodada"
+ANOTACAO = "atividade5.grupo2/rodada"
 
 
 def agora():
