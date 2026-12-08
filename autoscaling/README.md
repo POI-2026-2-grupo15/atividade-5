@@ -52,6 +52,13 @@ python3 autoscaling/experimento.py render cpu-bound hpa-50
 python3 autoscaling/experimento.py render memory-bound vpa-amplo
 ```
 
+Os 12 manifestos já resolvidos estão em YAML em [`k8s/autoscaling/manifestos/`](../k8s/autoscaling/manifestos/), um por aplicação e política, com o mesmo `spec` aplicado nas rodadas. Eles ficam fora do `kubectl apply -f k8s/`, que não entra em subpastas, e o runner aplica cada um com o nome da rodada. Para aplicar uma política manualmente, por exemplo:
+
+```bash
+kubectl --context "$CTX" apply -f k8s/autoscaling/manifestos/memory-bound-hpa-50.yaml
+kubectl --context "$CTX" delete -f k8s/autoscaling/manifestos/memory-bound-hpa-50.yaml   # ao terminar
+```
+
 ## 3. Piloto completo e calibração
 
 Por padrão, o k6 roda na VM, fora do cluster e contra os NodePorts em loopback. Use o mesmo caminho de rede e a mesma versão do gerador em todos os casos comparados. O nó Minikube e o gerador compartilham a VM. Durante o piloto, confira CPU e memória do processo gerador com `pidstat -u -r -C k6 5` se disponível, ou `top`, e cheque a capacidade do nó. Cada iteração envia um POST a uma taxa programada independente da duração da resposta. Uma sonda inicial checa o contrato de cada API. [Executor de taxa constante do k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/)

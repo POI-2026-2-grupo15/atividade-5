@@ -1,0 +1,26 @@
+# Gerado com: python3 autoscaling/experimento.py render cpu-bound hpa-50
+# O runner aplica este manifesto com o nome da rodada (a5-<app>-<politica>-<nivel>-<id>).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: a5-cpu-bound-hpa-50
+  namespace: atividade5
+  labels:
+    experimento: atividade5-grupo2
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cpu-bound
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50

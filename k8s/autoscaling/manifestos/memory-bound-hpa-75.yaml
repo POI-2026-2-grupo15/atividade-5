@@ -1,0 +1,26 @@
+# Gerado com: python3 autoscaling/experimento.py render memory-bound hpa-75
+# O runner aplica este manifesto com o nome da rodada (a5-<app>-<politica>-<nivel>-<id>).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: a5-memory-bound-hpa-75
+  namespace: atividade5
+  labels:
+    experimento: atividade5-grupo2
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: memory-bound
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120
+  minReplicas: 1
+  maxReplicas: 2
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 75

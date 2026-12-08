@@ -1,0 +1,30 @@
+# Gerado com: python3 autoscaling/experimento.py render memory-bound vpa-amplo
+# O runner aplica este manifesto com o nome da rodada (a5-<app>-<politica>-<nivel>-<id>).
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: a5-memory-bound-vpa-amplo
+  namespace: atividade5
+  labels:
+    experimento: atividade5-grupo2
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: memory-bound
+  updatePolicy:
+    updateMode: Recreate
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+    - controlledValues: RequestsAndLimits
+      controlledResources:
+      - cpu
+      - memory
+      containerName: memory-bound
+      minAllowed:
+        cpu: 125m
+        memory: 192Mi
+      maxAllowed:
+        cpu: 350m
+        memory: 640Mi
