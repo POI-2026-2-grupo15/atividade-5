@@ -14,7 +14,7 @@ A pasta [`publicados/`](publicados/) reúne os dados de 13 pilotos e 36 cenário
 | [`teste-externo-final.json`](publicados/teste-externo-final.json) | Resultados dos três POSTs históricos pelo load balancer |
 | [`gerador-k6.csv`](publicados/gerador-k6.csv) e [`disco-vda.csv`](publicados/disco-vda.csv) | Medições agregadas da VM, com timestamps em UTC e intervalos de coleta de 15 s |
 
-A revisão Git em `cenario.json` identifica a base do checkout usado na coleta. Os scripts e o perfil calibrado ainda estavam em arquivos de trabalho Git naquela data. A configuração publicada corresponde ao perfil registrado no plano e aos parâmetros das 36 rodadas. As rodadas de linha de base registram a revisão `06b1221`, que já contém os scripts e o perfil, e receberam o mesmo tratamento de publicação descrito abaixo.
+A revisão Git em `cenario.json` identifica a base do checkout usado na coleta. Os scripts e o perfil calibrado ainda estavam em arquivos de trabalho Git naquela data. A configuração publicada corresponde ao perfil registrado no plano e aos parâmetros das 36 rodadas. 
 
 A cópia versionada preserva os IDs, horários, valores, unidades e resultados medidos. Nos JSONL do cluster, `[IP interno]` substitui endereços internos em mensagens, e o identificador do runtime `containerID` foi suprimido. Os nomes e UIDs dos pods permitem seguir as recriações. O plano publica os Deployments iniciais em resumo. As séries da VM retêm os campos usados no relatório, e a verificação externa publica o resultado de cada contrato. Os snapshots completos, os logs de sonda e as saídas operacionais originais ficam nas pastas locais ignoradas.
 
