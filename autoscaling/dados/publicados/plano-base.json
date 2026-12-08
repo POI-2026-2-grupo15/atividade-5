@@ -1,0 +1,288 @@
+{
+  "timestamp": "2026-12-08T19:16:44.292+00:00",
+  "semente": 15,
+  "cenarios": [
+    [
+      "memory-bound",
+      "base",
+      "alta"
+    ],
+    [
+      "cpu-bound",
+      "base",
+      "alta"
+    ],
+    [
+      "memory-bound",
+      "base",
+      "baixa"
+    ],
+    [
+      "cpu-bound",
+      "base",
+      "media"
+    ],
+    [
+      "memory-bound",
+      "base",
+      "media"
+    ],
+    [
+      "io-bound",
+      "base",
+      "alta"
+    ],
+    [
+      "io-bound",
+      "base",
+      "media"
+    ],
+    [
+      "cpu-bound",
+      "base",
+      "baixa"
+    ],
+    [
+      "io-bound",
+      "base",
+      "baixa"
+    ]
+  ],
+  "perfil": {
+    "cpu-bound": {
+      "node_port": 30001,
+      "rota_saude": "/health",
+      "rota": "/benchmark",
+      "corpo": {
+        "data_size_mb": 8,
+        "iterations": 16
+      },
+      "rps": {
+        "baixa": 1,
+        "media": 2,
+        "alta": 4
+      },
+      "hpa": {
+        "metrica": "cpu",
+        "max_replicas": 4,
+        "alvos": {
+          "hpa-50": 50,
+          "hpa-75": 75
+        }
+      },
+      "vpa": {
+        "min": {
+          "cpu": "100m",
+          "memory": "96Mi"
+        },
+        "max": {
+          "vpa-contido": {
+            "cpu": "350m",
+            "memory": "128Mi"
+          },
+          "vpa-amplo": {
+            "cpu": "700m",
+            "memory": "192Mi"
+          }
+        }
+      }
+    },
+    "io-bound": {
+      "node_port": 30002,
+      "rota_saude": "/health",
+      "rota": "/io",
+      "corpo": {
+        "size_kb": 4096,
+        "fsync": true
+      },
+      "rps": {
+        "baixa": 2,
+        "media": 8,
+        "alta": 20
+      },
+      "hpa": {
+        "metrica": "cpu",
+        "max_replicas": 3,
+        "alvos": {
+          "hpa-50": 50,
+          "hpa-75": 75
+        }
+      },
+      "vpa": {
+        "min": {
+          "cpu": "60m",
+          "memory": "96Mi"
+        },
+        "max": {
+          "vpa-contido": {
+            "cpu": "150m",
+            "memory": "128Mi"
+          },
+          "vpa-amplo": {
+            "cpu": "350m",
+            "memory": "192Mi"
+          }
+        }
+      }
+    },
+    "memory-bound": {
+      "node_port": 30003,
+      "rota_saude": "/docs",
+      "rota": "/memory-test",
+      "linhas_por_csv": 10000,
+      "rps": {
+        "baixa": 1,
+        "media": 3,
+        "alta": 4
+      },
+      "hpa": {
+        "metrica": "cpu",
+        "max_replicas": 2,
+        "alvos": {
+          "hpa-50": 50,
+          "hpa-75": 75
+        }
+      },
+      "vpa": {
+        "min": {
+          "cpu": "125m",
+          "memory": "192Mi"
+        },
+        "max": {
+          "vpa-contido": {
+            "cpu": "175m",
+            "memory": "320Mi"
+          },
+          "vpa-amplo": {
+            "cpu": "350m",
+            "memory": "640Mi"
+          }
+        }
+      }
+    }
+  },
+  "aplicacoes_originais": {
+    "cpu-bound": {
+      "deployment": {
+        "replicas_desejadas": 2,
+        "replicas_prontas": 2,
+        "replicas_disponiveis": 2,
+        "containers": [
+          {
+            "name": "cpu-bound",
+            "image": "docker.io/arthurgb469/cpu-bound:atividade-4",
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "500m",
+                "memory": "128Mi"
+              }
+            }
+          }
+        ]
+      },
+      "autoscalers": []
+    },
+    "io-bound": {
+      "deployment": {
+        "replicas_desejadas": 1,
+        "replicas_prontas": 1,
+        "replicas_disponiveis": 1,
+        "containers": [
+          {
+            "name": "io-bound",
+            "image": "docker.io/arthurgb469/io-bound:atividade-4",
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "128Mi"
+              }
+            }
+          }
+        ]
+      },
+      "autoscalers": []
+    },
+    "memory-bound": {
+      "deployment": {
+        "replicas_desejadas": 1,
+        "replicas_prontas": 1,
+        "replicas_disponiveis": 1,
+        "containers": [
+          {
+            "name": "memory-bound",
+            "image": "docker.io/victorxluna/memory-bound:atv4",
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "2Gi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              }
+            }
+          }
+        ]
+      },
+      "autoscalers": []
+    }
+  },
+  "kubernetes": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "37",
+      "gitVersion": "v1.37.2",
+      "gitCommit": "c50e5395f1ae2d4a2c05f28fdcc38c0916cc1a32",
+      "gitTreeState": "clean",
+      "buildDate": "2026-10-27T12:04:48Z",
+      "goVersion": "go1.26.10",
+      "compiler": "gc",
+      "platform": "linux/amd64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "37",
+      "emulationMajor": "1",
+      "emulationMinor": "37",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "36",
+      "gitVersion": "v1.37.0",
+      "gitCommit": "f54c212e3a2f75d674b717a9b29052b20b60aefc",
+      "gitTreeState": "clean",
+      "buildDate": "2026-08-26T10:44:25Z",
+      "goVersion": "go1.26.6",
+      "compiler": "gc",
+      "platform": "linux/amd64"
+    }
+  },
+  "nos": [
+    {
+      "nome": "minikube",
+      "capacity": {
+        "cpu": "4",
+        "ephemeral-storage": "19682557952",
+        "hugepages-1Gi": "0",
+        "hugepages-2Mi": "0",
+        "memory": "8131800Ki",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "4",
+        "ephemeral-storage": "19682557952",
+        "hugepages-1Gi": "0",
+        "hugepages-2Mi": "0",
+        "memory": "8131800Ki",
+        "pods": "110"
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ Em uma máquina com bash, curl e python, você pode testar as três aplicações
 
 ## Atividade 5.2 · HPA e VPA
 
-O grupo 2 executou 13 pilotos e 36 cenários de autoscaling nas três aplicações. A entrega possui o [relatório](docs/Atividade-5.2-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.2-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
+O grupo 2 executou 13 pilotos, 36 cenários de autoscaling e 9 rodadas de linha de base sem autoscaler nas três aplicações. A entrega possui o [relatório](docs/Atividade-5.2-Autoscaling-Relatorio.md), o [roteiro da demonstração](docs/Atividade-5.2-Roteiro.md), as [políticas e taxas calibradas](k8s/autoscaling/politicas.json), os [dados publicados](autoscaling/dados/README.md) e os [gráficos e tabelas](autoscaling/graficos/README.md). O [guia do experimento](autoscaling/README.md) documenta a instalação e a execução na VM.
 
 Para reproduzir as tabelas e os gráficos a partir deste clone, use Python 3.11 ou superior.
 
