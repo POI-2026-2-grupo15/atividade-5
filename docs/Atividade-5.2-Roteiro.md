@@ -40,8 +40,8 @@ No computador da apresentação, abra a série gravada da rodada `0e5945d8`, tam
 Use a mesma demanda dentro de cada painel.
 
 - **CPU-bound.** Em 4 req/s, aponte o p95 de 683 a 947 ms dos HPAs e de 7.294 a 8.027 ms das VPAs. Os HPAs chegaram a 4 réplicas. [Painel de CPU-bound](../autoscaling/graficos/publicados/cpu-bound-comparacao.svg)
-- **IO-bound.** Em 20 req/s, mostre o p95 de 43 a 45 ms dos HPAs e de 48 ms das VPAs. O PVC era compartilhado pelas réplicas no nó único. [Painel de IO-bound](../autoscaling/graficos/publicados/io-bound-comparacao.svg)
-- **Memory-bound.** Em 4 req/s, compare p95 de 387 a 481 ms e 0% de erros nos HPAs com os timeouts e as falhas de prontidão nas rodadas VPA. [Painel de Memory-bound](../autoscaling/graficos/publicados/memory-bound-comparacao.svg)
+- **IO-bound.** Em 20 req/s, mostre o p95 de 43 a 45 ms dos HPAs e de 48 ms das VPAs. O p95 das VPAs esconde um apagão (indisponibilidade) de cerca de 10 s na recriação do pod, que atingiu menos de 5% das requisições. A 2 e 8 req/s, o VPA contido deu pouca CPU ao pod novo, o que alongou a indisponibilidade e a fez aparecer no p95. O PVC era compartilhado pelas réplicas no nó único. [Painel de IO-bound](../autoscaling/graficos/publicados/io-bound-comparacao.svg)
+- **Memory-bound.** Em 4 req/s, compare p95 de 387 a 481 ms e 0% de erros nos HPAs com os timeouts e as falhas de prontidão nas rodadas VPA. Os HPAs operaram no teto de 2 réplicas. O VPA contido reduziu o limit de CPU para 700 mCPU, abaixo do uso da aplicação. [Painel de Memory-bound](../autoscaling/graficos/publicados/memory-bound-comparacao.svg)
 
 Deixe a rodada ao vivo concluir a restauração. Na VM, mostre os Deployments com 2/2, 1/1 e 1/1 réplicas e os endpoints prontos. No computador da apresentação, abra os resultados dos três POSTs históricos pelo load balancer. [Evidência da restauração](../autoscaling/dados/publicados/verificacao-final.json) · [Teste externo](../autoscaling/dados/publicados/teste-externo-final.json)
 
