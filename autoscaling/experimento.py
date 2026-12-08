@@ -37,8 +37,8 @@ def carregar_config(caminho=None):
     return config
 
 
-def cenarios(config, semente):
-    matriz = list(itertools.product(config, POLITICAS, NIVEIS))
+def cenarios(config, semente, politicas=POLITICAS):
+    matriz = list(itertools.product(config, politicas, NIVEIS))
     random.Random(semente).shuffle(matriz)
     return matriz
 
@@ -376,6 +376,8 @@ def main():
             sub.add_argument("--repeticao-de")
     bateria = comandos.add_parser("bateria")
     bateria.add_argument("--listar", action="store_true")
+    bateria.add_argument("--politicas", nargs="+", choices=(*POLITICAS, "base"), default=POLITICAS,
+                         help="Executa apenas estas políticas, na ordem definida pela semente")
     comandos.add_parser("restaurar")
     args = parser.parse_args()
     config = carregar_config(args.config)
@@ -383,7 +385,11 @@ def main():
         print(json.dumps(manifesto(config, args.namespace, args.app, args.politica,
                                    args.nome or f"a5-{args.app}-{args.politica}", args.replicas), indent=2))
         return
-    matriz = cenarios(config, args.semente) if args.acao == "bateria" else []
+    if args.acao == "bateria":
+        politicas = tuple(p for p in (*POLITICAS, "base") if p in args.politicas)
+        matriz = cenarios(config, args.semente, politicas)
+    else:
+        matriz = []
     if args.acao == "bateria" and args.listar:
         for app, politica, nivel in matriz:
             print(f"{app}\t{politica}\t{nivel}\t{config[app]['rps'][nivel]}")
@@ -393,8 +399,8 @@ def main():
     if (not args.contexto or min(args.aquecimento, args.estabilizacao, args.observacao) < 0
             or (args.url and args.acao != "rodar") or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.namespace)):
         parser.error("Informe --contexto, durações válidas e use --url somente com rodar")
-    if args.acao == "rodar" and (args.politica == "base" or args.rps is not None) and args.grupo != "piloto":
-        parser.error("Use --grupo piloto para linha de base ou taxa avulsa")
+    if args.acao == "rodar" and args.rps is not None and args.grupo != "piloto":
+        parser.error("Use --grupo piloto para taxa avulsa")
     os.umask(0o077)
     executar(args, config, matriz)
 

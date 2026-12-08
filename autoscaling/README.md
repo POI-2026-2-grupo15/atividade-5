@@ -100,7 +100,13 @@ matriz=(python3 autoscaling/experimento.py
 
 # Repetição de um caso com os mesmos parâmetros da matriz
 "${matriz[@]}" rodar cpu-bound hpa-50 media --repeticao-de a5-cpu-bound-hpa-50-media-dfff2cda
+
+# Linha de base: as 3 aplicações × 3 níveis sem autoscaler, cerca de 1 h
+"${matriz[@]}" bateria --politicas base --listar
+"${matriz[@]}" bateria --politicas base
 ```
+
+A linha de base usa os mesmos parâmetros da matriz e roda sem nenhum autoscaler, o que mostra se uma política melhorou ou piorou o resultado em relação a não escalar. O `--politicas` restringe a bateria às políticas informadas, mantendo a ordem definida pela semente, e sem ele a bateria executa os mesmos 36 casos de antes. Nos painéis `*-comparacao.svg`, a base aparece em cinza como referência e, se o `perfil_comparacao` dela divergir do das políticas, o `analisar.py` avisa no terminal em vez de descartar o nível.
 
 Os 45 s de observação ficam abaixo da estabilização de redução de réplicas do HPA, que é de 120 s. A matriz privilegia a observação de aumento de réplicas e de decisões do VPA. Os registros após o fim da carga ajudam a interpretar as respostas no intervalo coletado.
 

@@ -18,7 +18,8 @@ FATORES = {
     "k": Decimal(1000), "M": Decimal(10**6), "G": Decimal(10**9),
     "Ki": Decimal(1024), "Mi": Decimal(1024**2), "Gi": Decimal(1024**3),
 }
-CORES = {"hpa-50": "#007c91", "hpa-75": "#2058aa", "vpa-contido": "#af550d", "vpa-amplo": "#954e91"}
+CORES = {"base": "#6b7280", "hpa-50": "#007c91", "hpa-75": "#2058aa", "vpa-contido": "#af550d", "vpa-amplo": "#954e91"}
+ORDEM = ("base", *POLITICAS)
 
 
 def quantidade(valor, recurso):
@@ -193,12 +194,17 @@ def figuras(saida, resumos, series):
         if not dados:
             continue
         for nivel in NIVEIS:
-            perfis = {r["perfil_comparacao"] for r in dados if r["nivel"] == nivel}
+            do_nivel = [r for r in dados if r["nivel"] == nivel]
+            perfis = {r["perfil_comparacao"] for r in do_nivel if r["politica"] != "base"}
             if len(perfis) > 1:
                 print(f"{app}/{nivel}: perfis diferentes. Consulte a coluna perfil_comparacao no CSV.")
                 dados = [r for r in dados if r["nivel"] != nivel]
+            elif any(r["politica"] == "base" and perfis and r["perfil_comparacao"] not in perfis for r in do_nivel):
+                print(f"{app}/{nivel}: a base tem perfil diferente das políticas e é só referência. "
+                      "Consulte a coluna perfil_comparacao no CSV.")
         if not dados:
             continue
+        presentes = [p for p in ORDEM if any(r["politica"] == p for r in dados)]
         fig, eixos = plt.subplots(2, 3, figsize=(13.5, 7))
         fig.suptitle(f"{app} · comparação por demanda", x=.07, ha="left", fontsize=17, fontweight="bold")
         rotulos = [
@@ -207,11 +213,11 @@ def figuras(saida, resumos, series):
             ("mem_media_mib", "Uso médio total de memória (MiB)"), ("entrega_pct", "Demanda enviada (%)"),
         ]
         for eixo, (chave, titulo) in zip(eixos.flat, rotulos):
-            for i, politica in enumerate(POLITICAS):
+            for i, politica in enumerate(presentes):
                 x, y = [], []
                 for linha in dados:
                     if linha["politica"] == politica and linha[chave] is not None:
-                        x.append(NIVEIS.index(linha["nivel"]) + (i - 1.5) * .14)
+                        x.append(NIVEIS.index(linha["nivel"]) + (i - (len(presentes) - 1) / 2) * .14)
                         y.append(linha[chave])
                 eixo.scatter(x, y, color=CORES[politica], label=politica, s=48)
             eixo.set_title(titulo, loc="left", fontsize=11)
@@ -219,7 +225,7 @@ def figuras(saida, resumos, series):
             eixo.set_xlim(-.5, 2.5)
             eixo.set_ylim(bottom=0)
         handles, labels = eixos[0, 0].get_legend_handles_labels()
-        fig.legend(handles, labels, ncol=len(POLITICAS), loc="upper right", bbox_to_anchor=(.98, .98), frameon=False)
+        fig.legend(handles, labels, ncol=len(presentes), loc="upper right", bbox_to_anchor=(.98, .98), frameon=False)
         taxas = " · ".join(f"{n}: {' / '.join(str(t) for t in sorted({r['rps'] for r in dados if r['nivel'] == n})) or 'sem medição'}"
                            for n in NIVEIS)
         fig.text(.07, .022, f"Demanda solicitada (req/s)  {taxas}     |     Cada ponto corresponde a uma rodada.", fontsize=9)
